@@ -1,5 +1,7 @@
 # Crewstamp
 
+[Launch Crewstamp](https://blessed-femi.github.io/crewstamp/) · [Verify a sample payout](https://blessed-femi.github.io/crewstamp/#/receipts/0ba49f37861fb8a3edbedf4d4d00cf0a8016c23e538aa1e48cf45ea987401ee9)
+
 **Pay a crew in one Stellar Testnet transaction. Share one receipt.**
 
 A producer wraps a shoot and owes three freelancers 125, 80 and 45 XLM. Sending each payment separately makes it easy to skip someone, pay twice or lose track of the receipts. Crewstamp lets the producer review the whole list, pay everyone together and send a single transaction hash that each freelancer can check.
