@@ -13,12 +13,14 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "demo": "node --import tsx scripts/demo.ts",
     "verify": "node --import tsx scripts/verify.ts",
-    "browser": "node scripts/browser.mjs"
+    "browser": "node scripts/browser.mjs",
+    "browser:wallet": "node --import tsx scripts/browser-wallet.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/manrope": "^6.0.0",
     "@stellar/stellar-sdk": "^17.5.0",
+    "@stellar/varial-sdk": "^7.0.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -32,5 +34,10 @@
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"
-  }
+  },
+  "overrides": {
+    "axios": "1.23.0",
+    "semver": "7.8.6"
+  },
+  "license": "MIT"
 }

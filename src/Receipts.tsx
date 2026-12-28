@@ -9,14 +9,14 @@ import {
   Search,
 } from 'lucide-react';
 import { getReceipt, HORIZON, type Receipt } from './receipt.ts';
-import { savedHashes, receiptUrl } from './history.ts';
+import { walletHashes, savedHashes, receiptUrl } from './history.ts';
 import { money, short, CopyButton } from './ui.tsx';
 import { parseAmount } from './payroll.ts';
 import examples from './examples.json';
 
-export function Receipts() {
+export function Receipts({ address }: { address?: string }) {
   const [hash, setHash] = useState('');
-  const recent = savedHashes();
+  const recent = address ? walletHashes(address) : savedHashes();
   return (
     <div className="narrow">
       <div className="title">

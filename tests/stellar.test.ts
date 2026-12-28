@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Account, Keypair, Networks } from '@stellar/stellar-sdk/base';
-import { buildPayout, feeFor, hashOf, memoBytes, Rejected, submit } from '../src/stellar.ts';
+import {
+  loadAccount,
+  buildPayout,
+  feeFor,
+  hashOf,
+  memoBytes,
+  Rejected,
+  submit,
+} from '../src/stellar.ts';
 import examples from '../src/examples.json' with { type: 'json' };
 
 const key = Keypair.random();
@@ -58,4 +66,18 @@ test('submission distinguishes rejection from an uncertain outcome', async (t) =
     Response.json({ successful: true, hash: hashOf(tx) }),
   );
   assert.equal(await submit(tx), hashOf(tx));
+});
+
+test('available balance excludes sponsored reserve changes and native selling liabilities', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      sequence: '1',
+      subentry_count: 3,
+      num_sponsoring: 1,
+      num_sponsored: 2,
+      balances: [{ asset_type: 'native', balance: '20.0000000', selling_liabilities: '0.5000001' }],
+    }),
+  );
+  const payer = await loadAccount(key.publicKey());
+  assert.equal(payer?.available, 174999999n);
 });

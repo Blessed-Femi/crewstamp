@@ -1,0 +1,130 @@
+.network span {
+  margin-right: -5px;
+}
+.bar {
+  gap: 20px;
+}
+.bar nav {
+  gap: 22px;
+  margin-left: 12px;
+}
+.refNote {
+  padding: 14px;
+  border-radius: 12px;
+  background: #f5f4fe;
+}
+.refNote p,
+.reconcile .detail p,
+.reconcile .prior {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.reconcile .prior {
+  display: grid;
+  gap: 7px;
+}
+.reconcile .paid,
+.reconcile .prior strong {
+  color: #137158;
+}
+.reconcile .red {
+  color: #b1283f;
+}
+.refNote code {
+  display: block;
+  margin: 6px 0;
+}
+.stack .refNote label {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.refNote input {
+  width: auto;
+  accent-color: var(--purple);
+}
+.reconcile a {
+  width: fit-content;
+}
+@media (max-width: 1060px) {
+  .help span {
+    display: none;
+  }
+  .bar {
+    gap: 13px;
+  }
+  .bar nav {
+    gap: 16px;
+    margin-left: 0;
+  }
+}
+@media (max-width: 900px) {
+  .network span {
+    display: none;
+  }
+  .bar {
+    gap: 11px;
+  }
+  .bar nav {
+    gap: 11px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 780px) {
+  .bar {
+    gap: 0 12px;
+  }
+  .bar nav {
+    justify-content: space-between;
+    font-size: 14px;
+  }
+}
+@media (max-width: 520px) {
+  .bar {
+    column-gap: 8px;
+  }
+  .bar nav {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .bar nav a {
+    gap: 5px;
+  }
+}
+@media (max-width: 365px) {
+  .bar nav svg {
+    display: none;
+  }
+  .bar .brand {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .bar .brand img {
+    width: 25px;
+  }
+  .bar {
+    column-gap: 6px;
+  }
+}
+.reconcile .detail code {
+  font-size: 12px;
+}
+.refInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.refInput input {
+  min-width: 0;
+  flex: 1;
+}
+.refInput .outline {
+  flex-shrink: 0;
+  padding: 0 11px;
+}
+@media (max-width: 520px) {
+  .refInput .outline {
+    height: 42px;
+  }
+}

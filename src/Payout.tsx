@@ -5,7 +5,6 @@ import {
   Check,
   Download,
   FileUp,
-  LoaderCircle,
   Pencil,
   Plus,
   RotateCcw,
@@ -17,26 +16,17 @@ import {
 } from 'lucide-react';
 import {
   MAX_RECIPIENTS,
-  STROOPS_PER_XLM,
   formatXlm,
   parseCsv,
   validateRows,
   type Row,
   parseAmount,
 } from './payroll.ts';
-import {
-  buildPayout,
-  checkRecipients,
-  feeFor,
-  fund,
-  hashOf,
-  loadAccount,
-  memoBytes,
-  Rejected,
-  submit,
-} from './stellar.ts';
+import { feeFor, memoBytes } from './stellar.ts';
 import { Banner, Modal, money, short } from './ui.tsx';
-import { remember, receiptUrl } from './history.ts';
+import Review from './Review.tsx';
+import type { Wallet as Connected } from './wallet.ts';
+import { defaultReference, validReference } from './reconcile.ts';
 import examples from './examples.json';
 
 const empty = { name: '', address: '', amount: '' };
@@ -134,73 +124,31 @@ function ImportCsv({ save, close }: { save: (rows: Row[]) => void; close: () => 
   );
 }
 
-export default function Payout() {
+export default function Payout({
+  account,
+  refresh,
+}: {
+  account: Connected | null;
+  refresh: () => void;
+}) {
   const [rows, setRows] = useState<Row[]>(examples.recipients);
-  const [memo, setMemo] = useState('');
+  const [memo, setMemo] = useState(defaultReference);
   const [modal, setModal] = useState<'review' | 'import' | number | null>(null);
-  const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
-  const [pending, setPending] = useState('');
   const wallet = useRef<Keypair | null>(null);
-  const close = () => {
-    setModal(null);
-    setError('');
-  };
-  const { errors, total, valid } = validateRows(rows, wallet.current?.publicKey());
+  const close = () => setModal(null);
+  const { errors, total, valid } = validateRows(
+    rows,
+    account?.address ?? wallet.current?.publicKey(),
+  );
   const fee = feeFor(rows.length);
   const bytes = memoBytes(memo);
-  const over = total + fee > 9999n * STROOPS_PER_XLM;
-  const blocked = !valid || over || bytes > 28;
+  const blocked = !valid || !validReference(memo);
   function update(index: number, row: Row) {
     const next = [...rows];
     next[index] = row;
     setRows(next);
   }
 
-  async function send() {
-    if (blocked || busy || pending) return;
-    setError('');
-    let hash = '';
-    try {
-      setBusy('Checking recipient accounts…');
-      await checkRecipients(rows);
-      setBusy('Preparing demo wallet…');
-      const key = wallet.current ?? Keypair.random();
-      const account = wallet.current ? await loadAccount(key.publicKey()) : null;
-      wallet.current = key;
-      const { source, balance } = account ?? (await fund(key));
-      // Fresh Friendbot accounts have no subentries and need a 1 XLM reserve.
-      const available = balance - STROOPS_PER_XLM;
-      if (total + fee > available)
-        throw new Error(
-          'This wallet has ' +
-            formatXlm(available) +
-            ' XLM available after reserve. Reduce the payout or refresh for a new demo wallet.',
-        );
-      const tx = buildPayout(source, rows, memo);
-      tx.sign(key);
-      hash = hashOf(tx);
-      setBusy('Confirming on Stellar…');
-      remember(hash);
-      await submit(tx);
-      setRows([]);
-      setMemo('');
-      close();
-      location.hash = receiptUrl(hash);
-    } catch (err) {
-      if (hash && !(err instanceof Rejected)) {
-        setPending(hash);
-      } else {
-        setError(
-          err instanceof TypeError || err instanceof DOMException
-            ? 'Testnet could not be reached. Check your connection and try again.'
-            : (err as Error).message,
-        );
-      }
-    } finally {
-      setBusy('');
-    }
-  }
   return (
     <>
       <div className="title between">
@@ -306,20 +254,33 @@ export default function Payout() {
             <div className="between">
               <h2>
                 <FileText />
-                <label htmlFor="memo">Payment memo</label>
-                <small>Optional</small>
+                <label htmlFor="memo">Payout reference</label>
               </h2>
               <span className={bytes > 28 ? 'red' : ''}>{bytes}/28 bytes</span>
             </div>
-            <input
-              id="memo"
-              value={memo}
-              placeholder="e.g. Design sprint"
-              onChange={(e) => setMemo(e.target.value)}
-            />
+            <div className="refInput">
+              <input
+                id="memo"
+                value={memo}
+                placeholder="e.g. Shoot-042"
+                onChange={(e) => setMemo(e.target.value)}
+              />
+              <button
+                className="outline"
+                onClick={() => setMemo(defaultReference() + '-' + crypto.randomUUID().slice(0, 8))}
+                title="Generate a fresh public reference"
+              >
+                New reference
+              </button>
+            </div>
             <p>
-              {bytes > 28 ? 'Shorten the memo to 28 bytes. ' : ''}Visible on Stellar. Leave out
-              private information.
+              {!validReference(memo) ? (
+                <span role="alert" className="red">
+                  Use 1–28 bytes with no leading or trailing spaces.
+                </span>
+              ) : (
+                'Reuse this reference to check prior payments. Change it for a new job. Public on Stellar.'
+              )}
             </p>
           </section>
         </div>
@@ -327,7 +288,7 @@ export default function Payout() {
           <section className="card summary">
             <Banner total={total} />
             <div className="summaryBody">
-              <h2>Payout summary</h2>
+              <h2>Before reconciliation</h2>
               <dl>
                 <div>
                   <dt>Recipients</dt>
@@ -337,7 +298,7 @@ export default function Payout() {
                   <dt>Paying from</dt>
                   <dd>
                     <Wallet />
-                    Demo wallet
+                    {account ? short(account.address) : 'Demo wallet'}
                   </dd>
                 </div>
                 <div>
@@ -349,17 +310,10 @@ export default function Payout() {
                   <dd>{money(total + fee)} XLM</dd>
                 </div>
               </dl>
-              {over && (
-                <p role="alert">Lower the total to fit the demo wallet’s 9,999 XLM limit.</p>
-              )}
-              <button
-                className="primary"
-                disabled={blocked || !!busy || !!pending}
-                onClick={() => setModal('review')}
-              >
+              <button className="primary" disabled={blocked} onClick={() => setModal('review')}>
                 Review payout <ArrowRight />
               </button>
-              <p className="note">Testnet XLM only · No real funds</p>
+              <p className="note">Review checks for previous payments</p>
             </div>
           </section>
           <div className="assurance">
@@ -392,58 +346,18 @@ export default function Payout() {
         />
       )}
       {modal === 'review' && (
-        <Modal title="Review payout" locked={!!busy} close={close}>
-          <div className="stack">
-            <p>
-              Check every address. We’ll use a temporary wallet funded by Stellar Friendbot. Only
-              Testnet XLM will move.
-            </p>
-            <div>
-              {rows.map((row) => (
-                <div className="detail" key={row.address}>
-                  <div className="between">
-                    <strong>{row.name}</strong>
-                    <b>{row.amount} XLM</b>
-                  </div>
-                  <code>{row.address}</code>
-                </div>
-              ))}
-            </div>
-            {memo && <div>Public memo · {memo}</div>}
-            <div className="between">
-              <strong>Total with network fee</strong>
-              <b>{money(total + fee)} XLM</b>
-            </div>
-            {error && <span role="alert">{error}</span>}
-            {pending ? (
-              <div role="alert">
-                Submission status unknown. Check the receipt before sending again.
-                <a className="link" href={receiptUrl(pending)} onClick={close}>
-                  Check receipt
-                </a>
-              </div>
-            ) : (
-              <button className="primary" disabled={!!busy} onClick={send}>
-                {busy ? (
-                  <>
-                    <LoaderCircle className="spin" />
-                    {busy}
-                  </>
-                ) : (
-                  <>
-                    Send {money(total)} XLM <ArrowRight />
-                  </>
-                )}
-              </button>
-            )}
-          </div>
-        </Modal>
-      )}
-      {pending && (
-        <p role="alert">
-          Submission status unknown. <a href={receiptUrl(pending)}>Check the receipt</a> before
-          reloading.
-        </p>
+        <Review
+          account={account}
+          rows={rows}
+          memo={memo}
+          demo={wallet}
+          close={close}
+          done={() => {
+            setRows([]);
+            close();
+            refresh();
+          }}
+        />
       )}
     </>
   );

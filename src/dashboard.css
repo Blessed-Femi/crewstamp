@@ -1,0 +1,223 @@
+.dashboard {
+  font-variant-numeric: tabular-nums;
+}
+.dashboard .title .outline {
+  position: static;
+  flex-shrink: 0;
+}
+.report-message {
+  margin-bottom: 16px;
+  padding: 16px;
+}
+.report-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 42px 16px;
+}
+.report-empty > svg {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--purple);
+  background: var(--tint);
+}
+.report-empty a {
+  margin: 6px 10px;
+}
+.report-stats {
+  display: grid;
+  grid-template-columns: 1.65fr 1.2fr 1fr 0.85fr 0.85fr;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.report-stats div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.report-stats strong {
+  font:
+    800 26px Manrope,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.8px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.report-stats div:first-child {
+  background: linear-gradient(115deg, #4024b5, #6245e8 65%, #8667fa);
+}
+.report-stats div:first-child,
+.report-stats div:first-child strong {
+  color: white;
+}
+.report-stats small {
+  font: 550 14px Inter;
+  letter-spacing: normal;
+}
+.report-list {
+  padding: 24px 24px 8px;
+}
+.report-tools {
+  display: flex;
+  gap: 10px;
+}
+.report-tools label {
+  position: relative;
+  flex: 1;
+}
+.report-tools label svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.report-tools input {
+  padding-left: 38px;
+}
+.report-tools select {
+  font: 550 13px Inter;
+  color: inherit;
+  background: white;
+  padding: 0 10px;
+  border: 1px solid #dbdee8;
+  border-radius: 9px;
+}
+.report-info {
+  margin: 12px 0;
+  font-size: 12px;
+}
+.batch-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.5fr 105px 1fr 1.15fr 1fr 18px;
+  gap: 12px;
+  padding: 17px 0;
+  border-top: 1px solid var(--faint);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.batch-row span {
+  min-width: 0;
+}
+.batch-name strong {
+  display: block;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+.batch-name code,
+.batch-row small {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.batch-row svg {
+  color: var(--muted);
+}
+a.batch-row:hover {
+  color: var(--purple);
+  background: #faf9ff;
+}
+.batch-status {
+  justify-self: start;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 30px;
+  padding: 5px 10px;
+  background: #fff3d8;
+  color: #80500c;
+}
+.batch-status[data-status='confirmed'] {
+  background: #eaf9f3;
+  color: #147357;
+}
+.batch-status[data-status='failed'] {
+  background: #fff0ef;
+  color: #b1283f;
+}
+.batch-sum,
+.batch-fee,
+.report-head span:nth-child(n + 4) {
+  text-align: right;
+}
+.report-head {
+  padding: 12px 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+@media (max-width: 950px) {
+  .report-stats div {
+    padding: 18px 12px;
+    font-size: 12px;
+  }
+  .report-stats strong {
+    font-size: 21px;
+  }
+}
+@media (max-width: 780px) {
+  .report-list {
+    padding: 15px 14px 4px;
+  }
+  .report-tools {
+    flex-wrap: wrap;
+  }
+  .report-tools label {
+    flex-basis: 100%;
+  }
+  .report-tools select {
+    flex: 1;
+  }
+  .report-head {
+    display: none;
+  }
+  a.batch-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .batch-status {
+    justify-self: end;
+  }
+  .batch-row svg {
+    display: none;
+  }
+  .batch-fee {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .batch-fee::before {
+    content: 'Network fee ';
+  }
+}
+@media (max-width: 620px) {
+  .dashboard .title {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .report-stats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .report-stats div {
+    padding: 14px 10px;
+    grid-column: span 2;
+  }
+  .report-stats div:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .batch-name code {
+    font-size: 11px;
+  }
+  .report-tools input {
+    font-size: 13px;
+  }
+}
