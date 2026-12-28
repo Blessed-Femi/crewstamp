@@ -4,7 +4,7 @@
 
 **Pay a team in one Stellar transaction. If the job total changes, send only what’s still owed.**
 
-Crewstamp is a hackathon prototype for **Stellar Testnet only**. Test XLM has no cash value.
+Crewstamp is a prototype for **Stellar Testnet only**. Test XLM has no cash value.
 
 ## What it does
 
