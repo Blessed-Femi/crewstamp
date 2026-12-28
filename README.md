@@ -1,6 +1,6 @@
 # Crewstamp
 
-[Live Demo](https://blessed-femi.github.io/crewstamp/) · [View a Verified Receipt](https://blessed-femi.github.io/crewstamp/#/receipts/0ba49f37861fb8a3edbedf4d4d00cf0a8016c23e538aa1e48cf45ea987401ee9)
+[Live demo on Vercel](https://crewstamp-sable.vercel.app/) · [View a verified 250 XLM receipt](https://crewstamp-sable.vercel.app/#/receipts/0ba49f37861fb8a3edbedf4d4d00cf0a8016c23e538aa1e48cf45ea987401ee9)
 
 **Pay up to 20 people in one Stellar Testnet transaction and share one receipt.**
 
@@ -19,6 +19,8 @@ Each freelancer can use the same transaction hash to check their address and amo
 Small business owners, event organisers and team leads who pay several people at once and need a way to show who was paid.
 
 ## How to run
+
+[Open Crewstamp on Vercel](https://crewstamp-sable.vercel.app/) to try the demo without installing anything. To run it locally, follow the steps below.
 
 ### Requirements
 
