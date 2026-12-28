@@ -23,7 +23,7 @@ npm run dev
 
 Open the local URL printed by Vite, usually [localhost:5173](http://localhost:5173).
 
-## Judge walkthrough
+## Walkthrough
 
 1. Open **Receipts → Design sprint** to inspect a confirmed example immediately.
 2. Return to **New payout**. Try the sample team, click a name to edit it or import [sample.csv](public/sample.csv). The CSV header is `name,address,amount`. Use 1–20 distinct active Testnet G addresses.
